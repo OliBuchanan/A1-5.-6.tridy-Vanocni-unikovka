@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>Santa's Lost Presents</title>
+<meta name="claude:search" content="A Christmas escape game in English for school pupils aged about 10 to 12. Players solve six rooms practising to be, have got, school words, days, months and Christmas words, then open a final lock to find the presents.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: advent-calendar doors as progress on a night sky; one snow-white task card below */
+:root{--sky:#0f2147;--sky2:#1d3a70;--snow:#f6f9ff;--ink:#16233f;--berry:#c22f45;--pine:#146b52;--gold:#ffcc4d;--line:#c9d5ee;--soft:#e8eefb}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,var(--sky2),var(--sky) 65%);background-color:var(--sky);color:var(--snow);font:500 1.05rem/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+main{position:relative;max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(2rem,8vw,3.2rem);color:var(--gold);text-align:center}
+h2{font-size:1.6rem}
+.doors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 8px}
+.door{aspect-ratio:3/4;border-radius:40% 40% 6px 6px;border:2px solid var(--gold);display:grid;place-items:center;font:800 clamp(1.1rem,5vw,1.9rem) 'Baloo 2',sans-serif;background:var(--berry);color:var(--snow)}
+.door.now{box-shadow:0 0 0 4px #ffcc4d66,0 0 22px var(--gold)}
+.door.done{background:var(--gold);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:14px}
+.restart{background:none;color:var(--snow);min-height:30px;padding:2px 10px;font-size:.85rem}
+.card{background:var(--snow);color:var(--ink);border-radius:18px;padding:clamp(16px,4vw,30px);box-shadow:0 12px 40px #0006}
+.story{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 18px}
+button{font:800 1rem Nunito,sans-serif;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){border-color:var(--pine)}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}
+.primary{background:var(--pine);border-color:var(--pine);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:700 1.05rem Nunito,sans-serif;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);max-width:100%;min-height:44px}
+.q{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.q>span{flex:1 1 260px;min-width:0}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ok{background:#dff3e9!important}
+.bad{background:#fbe3e6!important}
+input.ok{border-color:var(--pine)} input.bad{border-color:var(--berry)}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:12px;padding:8px;margin:10px 0}
+.msg{font-weight:800;margin:14px 0 0;min-height:1.5em}
+.msg.good{color:var(--pine)} .msg.no{color:var(--berry)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hint{margin-top:12px;border-left:0;background:#fff4cf;border-radius:10px;padding:10px 14px}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{aspect-ratio:1;padding:2px;min-width:0;background:var(--pine);border-color:var(--pine);color:#fff;font-size:1.5rem;overflow:hidden}
+.tile.open{background:#fff;color:var(--ink);border-color:var(--ink);font-size:clamp(.72rem,3vw,1rem)}
+.tile.open.pic{font-size:clamp(1.8rem,9vw,3rem)}
+.tile.open:disabled{opacity:1;background:#dff3e9}
+.cw{margin:8px 0 18px}
+.cwrow{display:grid;grid-template-columns:repeat(12,minmax(0,34px));gap:3px;margin-bottom:3px;justify-content:center}
+.cell{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:5px;background:#fff;font-weight:800;text-transform:uppercase;font-size:clamp(.75rem,3.5vw,1.05rem)}
+.cell.key{background:#ffe7a3;border-color:#c99400}
+.big{font-size:2rem;letter-spacing:.3em;font-family:'Baloo 2',sans-serif;text-align:center}
+.cert{border:4px double var(--berry);border-radius:14px;padding:18px;text-align:center;margin-top:16px}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+</style>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <h1>Santa's Lost Presents</h1>
+  <div class="doors" id="doors" aria-label="Your six magic letters"></div>
+  <div class="bar" id="bar"></div>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+<script>
+const KEY='santa-escape-v1';
+const LETTERS=['R','F','T','O','E','S'];
+const fresh=()=>({team:'',room:0,hints:0,mistakes:0,start:0,end:0});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.room==='number')S=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(q,r=document)=>r.querySelector(q);
+const card=$('#card');
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const norm=s=>s.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clock=()=>{const s=Math.floor(((S.end||Date.now())-S.start)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+function restart(){
+  let sure=false;
+  const b=el('button',{className:'restart',textContent:'Restart',onclick:()=>{if(!sure){sure=true;b.textContent='Tap again to restart';setTimeout(()=>{sure=false;b.textContent='Restart'},4000);return}S=fresh();save();render()}});
+  return b;
+}
+function chrome(){
+  const d=$('#doors');d.replaceChildren();
+  LETTERS.forEach((l,i)=>d.append(el('div',{className:'door'+(i<S.room?' done':i===S.room&&S.start?' now':''),textContent:i<S.room?l:i+1})));
+  const b=$('#bar');b.replaceChildren();
+  if(S.start)b.append(el('span',{textContent:'Team: '+S.team}),el('span',{id:'time',textContent:'Time: '+clock()}),el('span',{textContent:'Hints: '+S.hints}),restart());
+}
+setInterval(()=>{const t=$('#time');if(t)t.textContent='Time: '+clock()},1000);
+
+let msg;
+const say=(text,good)=>{msg.textContent=text;msg.className='msg '+(good?'good':'no')};
+const wrong=text=>{S.mistakes++;save();say(text,false)};
+
+/* shared room frame */
+function frame(title,story,hint,check){
+  card.replaceChildren(el('h2',{textContent:title}),el('p',{className:'story',innerHTML:story}));
+  const body=el('div');msg=el('p',{className:'msg'});
+  const actions=el('div',{className:'actions'});
+  if(check)actions.append(el('button',{className:'primary',id:'check',textContent:'Check',onclick:check}));
+  const h=el('button',{textContent:'Hint (česky)',onclick:()=>{S.hints++;save();chrome();h.disabled=true;actions.after(el('p',{className:'hint',innerHTML:hint}))}});
+  actions.append(h);
+  card.append(body,msg,actions);
+  return body;
+}
+function solved(){
+  const i=S.room;
+  card.querySelectorAll('button,input').forEach(n=>n.disabled=true);
+  say('Brilliant! You found the magic letter '+LETTERS[i]+'.',true);
+  S.room++;save();chrome();
+  const next=el('button',{className:'primary',id:'next',textContent:S.room<6?'Open door '+(S.room+1):'Go to the final lock',onclick:()=>{render();scrollTo({top:0})}});
+  msg.after(el('div',{className:'actions'},next));
+  next.focus();
+}
+
+/* typed questions */
+function typed(body,list){
+  return list.map(([q,a],i)=>{
+    const inp=el('input',{id:'t'+S.room+'-'+body.children.length,size:14,autocomplete:'off',autocapitalize:'off',spellcheck:false});
+    inp.setAttribute('aria-label',q);
+    body.append(el('div',{className:'q'},el('span',{textContent:q}),inp));
+    return {inp,a};
+  });
+}
+const mark=items=>items.filter(({inp,a})=>{const ok=norm(inp.value)===norm(a);inp.className=ok?'ok':'bad';return !ok}).length;
+
+const rooms=[
+/* 1 — to be */
+()=>{
+  const qs=[["I ___ Pip, Santa's elf.",'am'],["Santa ___ very sad today.",'is'],["The presents ___ not here!",'are'],["___ you ready to help us?",'Are'],["Rudolph ___ a reindeer.",'is'],["We ___ at the North Pole.",'are'],["___ the sack in the office? No, it isn't.",'Is'],["The windows ___ open. It is very cold!",'are']];
+  const picks=[];
+  const body=frame("Door 1: Santa's office",'<b>Oh no!</b> It is Christmas Eve morning and all the presents are gone. Pip the elf has a note from Santa, but the snow made some words disappear. Choose <b>am, is</b> or <b>are</b>.','Sloveso <b>to be</b>: I <b>am</b> · he, she, it <b>is</b> · you, we, they <b>are</b>. Jedna věc = is, více věcí = are.',()=>{
+    let bad=0;qs.forEach(([,a],i)=>{const ok=picks[i]&&picks[i].v===a.toLowerCase();picks.rows[i].className='q '+(ok?'ok':'bad');if(!ok)bad++});
+    bad?wrong(bad+' sentence(s) are not right yet. Look at the red lines.'):solved();
+  });
+  picks.rows=[];
+  qs.forEach(([q],i)=>{
+    const g=el('div',{className:'row'});
+    ['am','is','are'].forEach(v=>{const b=el('button',{className:'opt',textContent:q.startsWith('___')?v[0].toUpperCase()+v.slice(1):v,onclick:()=>{[...g.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');picks[i]={v}}});b.setAttribute('aria-pressed','false');g.append(b)});
+    const r=el('div',{className:'q'},el('span',{textContent:q}),g);picks.rows.push(r);body.append(r);
+  });
+},
+/* 2 — have got, build sentences */
+()=>{
+  const list=[['Santa','has got','a','big','red','sack','.'],['We',"haven't got",'the','presents','.'],['Have','you','got','a','map','?'],['The elf',"hasn't got",'his','glasses','.'],['I','have got','two','green','gloves','.']];
+  let n=0,made=[];
+  const body=frame("Door 2: The elves' workshop",'The elves saw something strange last night, but their words are all mixed up. Tap the words in the <b>right order</b>. Fix all five sentences.',"<b>I, you, we, they</b> → have got / haven't got. <b>He, she, it</b> → has got / hasn't got. Otázka začíná <b>Have</b> nebo <b>Has</b>.",()=>{
+    const good=made.map(x=>x.w).join(' ')===list[n].join(' ');
+    if(!good)return wrong('Not yet. Tap a word in the box to take it back.');
+    n++;if(n===list.length)return solved();
+    load();say('Yes! Next sentence.',true);
+  });
+  const count=el('p'),slot=el('div',{className:'slot row'}),pool=el('div',{className:'row'});
+  body.append(count,slot,pool);
+  function load(){
+    made=[];slot.replaceChildren();pool.replaceChildren();
+    count.textContent='Sentence '+(n+1)+' of '+list.length;
+    let mix;do{mix=shuffle(list[n])}while(mix.join()===list[n].join());
+    mix.forEach(w=>{const b=el('button',{textContent:w,onclick:()=>{
+      const item={w};const c=el('button',{textContent:w,className:'opt',onclick:()=>{made.splice(made.indexOf(item),1);c.remove();b.disabled=false}});
+      made.push(item);slot.append(c);b.disabled=true;
+    }});pool.append(b)});
+  }
+  load();
+},
+/* 3 — school: memory + subjects */
+()=>{
+  const pairs=[['✏️','pencil'],['📏','ruler'],['🎒','school bag'],['📘','book'],['✂️','scissors'],['🖊️','pen'],['🖍️','crayon'],['🖌️','paintbrush']];
+  let open=[],found=0,subjects=null;
+  const body=frame('Door 3: The elf school','The thief hid a clue in the elf classroom. First find all the <b>pairs</b>: a picture and its word.','Otáčej dvě kartičky a hledej obrázek a slovo. U předmětů: Maths, English, Art, PE (tělocvik), Music.',()=>{
+    if(!subjects)return wrong('Find all the pairs first.');
+    const bad=mark(subjects);bad?wrong(bad+' subject(s) to fix. Check your spelling.'):solved();
+  });
+  const grid=el('div',{className:'memory'});body.append(grid);
+  shuffle(pairs.flatMap(([p,w],i)=>[{t:p,i,pic:true,name:w},{t:w,i}])).forEach(c=>{
+    const b=el('button',{className:'tile',textContent:'❄'});b.setAttribute('aria-label','hidden card');
+    b.dataset.pair=c.i;
+    b.onclick=()=>{
+      if(open.length===2||b.classList.contains('open'))return;
+      b.className='tile open'+(c.pic?' pic':'');b.textContent=c.t;b.setAttribute('aria-label',c.pic?'picture of a '+c.name:c.t);
+      open.push({b,c});
+      if(open.length<2)return;
+      const [x,y]=open;
+      if(x.c.i===y.c.i){x.b.disabled=y.b.disabled=true;open=[];if(++found===pairs.length)stage2()}
+      else setTimeout(()=>{open.forEach(o=>{o.b.className='tile';o.b.textContent='❄';o.b.setAttribute('aria-label','hidden card')});open=[]},1100);
+    };
+    grid.append(b);
+  });
+  function stage2(){
+    body.append(el('h3',{textContent:'Now write the school subject'}),el('p',{textContent:'Words to use: Art, English, Maths, Music, PE'}));
+    subjects=typed(body,[['We count numbers in …','Maths'],['We paint pictures in …','Art'],['We run and jump in …','PE'],['We sing songs in …','Music']]);
+    say('All pairs found! One more task below.',true);
+  }
+},
+/* 4 — days */
+()=>{
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  let order=[],qs;
+  const body=frame("Door 4: The sleigh train",'The seven wagons of the sleigh train are mixed up. Tap the days <b>from Monday to Sunday</b>. Then answer the questions.','Pondělí Monday, úterý Tuesday, středa Wednesday, čtvrtek Thursday, pátek Friday, sobota Saturday, neděle Sunday. Dny se píšou s velkým písmenem. <b>before</b> = před, <b>after</b> = po.',()=>{
+    if(order.length<7)return wrong('Put all seven wagons on the train first.');
+    const okOrder=order.join()===days.join();slot.className='slot row '+(okOrder?'ok':'bad');
+    const bad=mark(qs);
+    okOrder&&!bad?solved():wrong(!okOrder?'The train is in the wrong order. Tap a wagon to take it back.':bad+' answer(s) to fix.');
+  });
+  const slot=el('div',{className:'slot row'}),pool=el('div',{className:'row'});body.append(slot,pool);
+  shuffle(days).forEach(d=>{const b=el('button',{textContent:d,onclick:()=>{const c=el('button',{className:'opt',textContent:d,onclick:()=>{order.splice(order.indexOf(d),1);c.remove();b.disabled=false}});order.push(d);slot.append(c);b.disabled=true}});pool.append(b)});
+  qs=typed(body,[['The day after Saturday is …','Sunday'],['The day before Wednesday is …','Tuesday'],['Today is Monday. Christmas Eve is in three days. Christmas Eve is on …','Thursday'],['My favourite day! It is after Thursday and before Saturday.','Friday']]);
+},
+/* 5 — months */
+()=>{
+  let qs;
+  const body=frame('Door 5: The reindeer stable','Rudolph locked the stable with a calendar lock. Write the correct <b>month</b> in every line. Spelling is important!','January, February, March, April, May, June, July, August, September, October, November, December. Měsíce se v angličtině píšou s velkým písmenem.',()=>{
+    const bad=mark(qs);bad?wrong(bad+' month(s) to fix. Check your spelling.'):solved();
+  });
+  qs=typed(body,[['Christmas is in …','December'],["New Year's Day is in …",'January'],["Valentine's Day is in …",'February'],['The month between April and June is …','May'],['Czech summer holidays start in …','July'],['Czech children go back to school in …','September'],['Halloween is in …','October']]);
+},
+/* 6 — Christmas crossword */
+()=>{
+  const list=[['STAR',0,'It is on the top of the Christmas tree. ⭐'],['BELL',2,'It says "ding dong". 🔔'],['REINDEER',1,'Rudolph is one. 🦌'],['GINGERBREAD',1,'A sweet brown Christmas biscuit.'],['ANGEL',2,'It has got wings and it sings. 👼'],['CHIMNEY',1,'Santa comes down it into your house.']];
+  let qs;
+  const body=frame('Door 6: The Christmas tree','Under the tree there is a puzzle. Write the <b>Christmas words</b>. The yellow letters show what Santa flies in.','Slova: hvězda, zvonek, sob, perník, anděl, komín. První písmeno napoví: S, B, R, G, A, C.',()=>{
+    const bad=mark(qs);bad?wrong(bad+' word(s) to fix.'):solved();
+  });
+  const cw=el('div',{className:'cw'});body.append(cw);
+  const rows=list.map(([w,k])=>{const r=el('div',{className:'cwrow'});const cells=[...w].map((_,j)=>el('div',{className:'cell'+(j===k?' key':'')}));cells[0].style.gridColumnStart=3-k;r.append(...cells);cw.append(r);return cells});
+  qs=typed(body,list.map(([w,,c],i)=>[(i+1)+'. '+c+' ('+w.length+' letters)',w]));
+  qs.forEach(({inp,a},i)=>{inp.maxLength=a.length;inp.oninput=()=>rows[i].forEach((c,j)=>c.textContent=inp.value[j]||'')});
+}
+];
+
+function start(){
+  const name=el('input',{id:'team',maxLength:30,placeholder:'Your team name'});
+  name.setAttribute('aria-label','Your team name');
+  const go=()=>{S=fresh();S.team=name.value.trim()||'Elf Team';S.start=Date.now();save();render()};
+  name.onkeydown=e=>{if(e.key==='Enter')go()};
+  card.replaceChildren(
+    el('h2',{textContent:'Can you save Christmas?'}),
+    el('p',{className:'story',innerHTML:"It is <b>24th December</b>. Santa is at the North Pole, but his big sack is empty. <b>All the presents are lost!</b> Open six magic doors, collect six letters and find the secret place."}),
+    el('p',{textContent:'Work alone, in pairs or in a small team. Every wrong answer can be fixed, so keep trying.'}),
+    el('div',{className:'row'},name,el('button',{className:'primary',id:'go',textContent:'Start the game',onclick:go})));
+}
+function final(){
+  const body=frame('The final lock','You have got six magic letters: <b>'+LETTERS.join(' · ')+'</b>. Put them in the right order. It is the place where the presents are!','Je to místo, kde roste hodně stromů. Začíná písmenem <b>F</b>.',()=>{
+    if(norm(inp.value)!=='forest')return wrong('The lock does not open. Try a different order.');
+    S.end=Date.now();save();render();
+  });
+  const inp=el('input',{id:'code',maxLength:6,autocomplete:'off'});inp.setAttribute('aria-label','The secret word');
+  inp.onkeydown=e=>{if(e.key==='Enter')$('#check').click()};
+  body.append(el('p',{className:'big',textContent:'_ _ _ _ _ _'}),el('div',{className:'row'},inp));
+}
+function win(){
+  let sure=false;
+  const again=el('button',{textContent:'Play again',onclick:()=>{if(!sure){sure=true;again.textContent='Tap again to delete this result';return}S=fresh();save();render()}});
+  card.replaceChildren(
+    el('h2',{textContent:'You saved Christmas! 🎄'}),
+    el('p',{className:'story',innerHTML:"The presents are in the <b>forest</b>! A little snowman has got them. He isn't a thief. He is lonely, and he wants a Christmas party. Santa invites him, the elves bring hot chocolate and Rudolph pulls the sleigh full of presents. <b>Merry Christmas!</b>"}),
+    el('div',{className:'cert'},el('h3',{textContent:"Santa's Helper Certificate"}),el('p',{textContent:S.team}),el('p',{textContent:'Time: '+clock()+' · Hints: '+S.hints+' · Mistakes: '+S.mistakes})),
+    el('p',{textContent:'Show this screen to your teacher.'}),
+    el('div',{className:'actions'},again));
+}
+function render(){chrome();if(!S.start)start();else if(S.end)win();else if(S.room<6)rooms[S.room]();else final()}
+render();
+
+const cv=$('#snow'),cx=cv.getContext('2d');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let flakes=[];const size=()=>{cv.width=innerWidth;cv.height=innerHeight;flakes=Array.from({length:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.5}))};
+  addEventListener('resize',size);size();
+  (function fall(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#fff';flakes.forEach(f=>{f.y+=f.r*.25;if(f.y>cv.height)f.y=-4;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()});requestAnimationFrame(fall)})();
+}
+</script>
+</body>
+</html>
